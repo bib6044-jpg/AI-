@@ -16,3 +16,16 @@
 | 필수 수정 | 없음 | | |
 | 참고 | `notes/FEATURE_MAP.md:506` (F-PRICING-009) | `order_create`가 이제 `member_price`를 부르는데, 이 행의 코드 칸에는 `member.py:member_price`가 없습니다. `member.py`는 「공용」이라 바뀌면 전체 테스트를 돌리므로, 테스트 선별에서 빠지지는 않습니다. | 코드 칸에 `catalog/templatetags/member.py:member_price` 「공용」을 추가합니다. |
 | 참고 | `catalog/templatetags/member.py:27-28` | 할인율을 12.5 같은 소수로 설정하면 `member_price`가 실수(예: 3800.0)를 돌려줍니다. 화면에 어떻게 보이는지는 확인하지 않았습니다(추측: 표시가 달라질 수 있음). 요청의 10%와 15%에는 영향이 없고, 고치기 전의 목록과 상세도 같은 식이었습니다. | 소수 할인율을 쓸 계획이 생기면 정수 원으로 변환합니다. |
+
+## 두 번째 리뷰 (requesting-code-review · 범위 `baseline-2` → `fixed-2`)
+
+| 구분 | 파일:줄 | 무엇이 문제인가 | 고칠 방법 |
+|---|---|---|---|
+| 필수 수정 | — | 없음 | — |
+| 참고 | `notes/FEATURE_MAP.md:32` (F-PRICING-009) | 코드 칸에 `catalog/templatetags/member.py:member_price`가 빠져 있습니다. 이 기능이 지나는 `order_create`가 그 함수를 부릅니다(`shop_views.py:82`). `member.py`가 「공용」이라 테스트 선별 결과에는 영향이 없습니다. | 매핑 코드 칸에 추가합니다. |
+| 참고 | `catalog/shop_views.py:7` | 뷰가 템플릿 태그 모듈에서 계산 함수를 가져옵니다. 동작은 맞고, 추천안에서 파일 수를 줄이려고 고른 방식입니다(CONTRACT-2 「원인 분석 추천안」). | 지금은 그대로 두어도 됩니다. 계산 규칙이 늘어나면 `catalog/pricing.py`로 분리합니다. |
+
+- 명세: P1~P4와 제약 1~4를 모두 충족합니다. 설정 참조는 `member.py:17` 한 곳입니다.
+- 실행 확인: `manage.py test catalog` → `Ran 25 tests … OK`. `check.py`는 돌리지 않았고 브라우저 화면은 확인하지 않았습니다.
+- 지적으로 올리지 않은 것(명세나 이번 범위 밖): 장바구니 · 주문이 판매 중지 상품을 거르지 않음 · `order_create`에 트랜잭션 없음(둘 다 수정 전부터) · 할인율 0이면 배너가 「0% 할인」 · 설정에 없는 등급은 `KeyError`(정상 흐름에서는 닿지 않음).
+- **결론: 필수 수정 없음. 명세 충족, 참고 2건.**
